@@ -121,6 +121,7 @@ export function createFlight() {
     vertical: 0,
     boost: false,
     brake: false,
+    traveled: 0,
     elapsed: 0,
     missionStage: 0,
     docked: false,
@@ -156,6 +157,7 @@ export function createFlight() {
     state.vertical = 0;
     state.boost = false;
     state.brake = false;
+    state.traveled = 0;
     state.elapsed = 0;
     state.missionStage = 0;
     state.docked = false;
@@ -291,7 +293,9 @@ export function createFlight() {
     if (contact.obstacle) {
       // Keep the player outside the solid surface in the impact frame.
       const backoff = 0.04 / Math.max(movement.length(), 0.04);
-      state.position.addScaledVector(movement, Math.max(0, contact.time - backoff));
+      const fraction = Math.max(0, contact.time - backoff);
+      state.position.addScaledVector(movement, fraction);
+      state.traveled += movement.length() * fraction;
       state.crashed = true;
       state.impactSpeed = contact.obstacle.velocity
         ? state.velocity.distanceTo(contact.obstacle.velocity) : state.velocity.length();
@@ -310,6 +314,7 @@ export function createFlight() {
     }
 
     updateMission();
+    state.traveled += movement.length();
     state.position.add(movement);
 
     if (!state.docked) {
