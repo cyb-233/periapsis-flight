@@ -8,6 +8,7 @@ const messages = {
   'peak': ['极速', 'Peak'],
   'stopping': ['X 制动约需 {meters} m', 'X to stop in ~{meters} m'],
   'limits.speed': ['限速 {limit} m/s', 'Speed ≤ {limit} m/s'],
+  'limits.angle': ['姿态 {angle}° / {limit}°', 'Angle {angle}° / {limit}°'],
   'sound.on': ['声音 开', 'Sound on'],
   'sound.off': ['声音 关', 'Sound off'],
   'camera.fleet': ['编队全景', 'Fleet view'],

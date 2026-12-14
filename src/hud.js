@@ -236,12 +236,16 @@ export function createHud(t, fleet) {
     const speedLimit = get('speed-limit');
     setText(speedLimit, t('limits.speed', { limit: telemetry.dockSpeedLimit }));
     speedLimit.classList.toggle('over', telemetry.speed > telemetry.dockSpeedLimit);
+    const angleLimit = get('angle-limit');
+    setText(angleLimit, t('limits.angle', {
+      angle: telemetry.alignment.toFixed(1), limit: telemetry.dockAlignmentLimit,
+    }));
+    angleLimit.classList.toggle('over', telemetry.alignment > telemetry.dockAlignmentLimit);
     const finalApproach = !free && stage === 2 && telemetry.distance < 145;
     let alert = t(telemetry.warningKey);
     if (!alert && finalApproach) {
       const status = [
         t('radar.offset', { offset: telemetry.corridorOffset.toFixed(1) }),
-        t('radar.alignment', { angle: telemetry.alignment.toFixed(0) }),
       ];
       if (telemetry.dockingReady && telemetry.corridorOffset <= 3.25) status.push(t('radar.clear'));
       alert = status.join(' · ');
