@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const out = resolve('dist');
@@ -23,6 +23,7 @@ const notices = await Promise.all([
 ]);
 const credits = notices.map(text => text.trim()).join('\n\n');
 const standalone = entry
+  .replace('<head>', '<head><meta name="standalone" content="yes">')
   .replace(scriptTag, () => `<script type="module">${js.replace(/<\/script/gi, '<\\/script')}</script>`)
   .replace(styleTag, () => `<style>${css}</style>`)
   .replace('</head>', () => `<!--\n${credits.replaceAll('-->', '--&gt;')}\n-->\n</head>`);
@@ -32,3 +33,8 @@ await Promise.all([
   writeFile(resolve(out, 'THIRD-PARTY.txt'), credits + '\n'),
 ]);
 console.log('Standalone game: dist/Periapsis.html');
+if (process.argv.includes('--pages')) {
+  await mkdir('docs', { recursive: true });
+  await writeFile('docs/index.html', standalone);
+  console.log('GitHub Pages game: docs/index.html');
+}

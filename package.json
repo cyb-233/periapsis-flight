@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "pages": "vite build && node scripts/standalone.mjs --pages",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build && node scripts/standalone.mjs",
     "preview": "vite preview --host 127.0.0.1"

@@ -136,6 +136,8 @@ kbd + kbd { margin-left: 3px; }
 .control-grid { border-top: 1px solid var(--line); margin-bottom: 21px; }
 .control-grid > div { min-height: 27px; padding: 4px 0; display: flex; gap: 8px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); font-size: 11px; color: #cdd9e4; }
 .dialog-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+#offline { color: var(--teal); text-decoration: none; }
+#offline:hover, #offline:focus-visible { text-decoration: underline; }
 .result-panel { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%,-50%); }
 .result-stats { color: #aec2d2; font: 12px var(--mono); margin: 0 0 21px; }
 #simulator[data-mode="result"] .screen-shade { background-color: #05091385; }

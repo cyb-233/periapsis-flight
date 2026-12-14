@@ -19,6 +19,11 @@ const result = get('flight-result');
 const languageButton = get('language');
 const soundButton = get('sound');
 const { t } = createLocale(languageButton);
+const download = get('offline');
+if (import.meta.env.PROD && /^https?:$/.test(location.protocol)) {
+  if (document.querySelector('meta[name="standalone"]')) download.href = location.href;
+  download.hidden = false;
+}
 
 function updateSoundLabel() {
   soundButton.textContent = t(soundButton.getAttribute('aria-pressed') === 'true' ? 'sound.on' : 'sound.off');

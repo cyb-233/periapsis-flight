@@ -1,4 +1,5 @@
 export const staticEnglish = {
+  offline: 'Download offline game',
   formationTitle: 'Change wing formation',
   cameraTitle: 'Switch camera',
   hudTitle: 'Toggle cinematic view',
