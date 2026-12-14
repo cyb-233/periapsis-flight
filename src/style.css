@@ -407,3 +407,6 @@ button:active { transform: translateY(1px); }
   #approach-data { top: 79px; font-size: 10px; }
   #approach-data:not([hidden]) + #flight-alert { top: 105px; }
 }
+
+.result-panel { max-height: 94dvh; overflow: auto; }
+#totals { margin-bottom: 8px; color: var(--teal); line-height: 1.6; }

@@ -392,6 +392,12 @@ async function boot() {
       minutes: Math.floor(seconds / 60),
       seconds: String(seconds % 60).padStart(2, '0'),
     });
+    const totals = t('result.totals', {
+      distance: Math.round(state.traveled), peak: state.peakSpeed.toFixed(1),
+    });
+    get('totals').textContent = state.mode === 'mission'
+      ? totals + ' · ' + t('result.gates', { count: Math.min(2, state.missionStage) })
+      : totals;
     get('result-stats').textContent = docked
       ? t('result.successStats', { duration })
       : t('result.impactStats', { speed: state.impactSpeed.toFixed(1), duration });
