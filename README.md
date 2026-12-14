@@ -1,46 +1,83 @@
-# 远轨 · PERIAPSIS
+# Periapsis | Fleet Rendezvous
 
-第三人称 3D 太空飞行模拟器。驾驶远轨号，率领四架僚机穿越伊奥斯舰队，穿过两道进场环，抵达 K-07 中继站并锁定补给泊位。选择「Free flight」可以自由绕飞母舰、空间站和轨道碎石场。
+Periapsis is a third-person spaceflight game set around the K-07 relay station. You lead four scouts through a fleet, pass through two approach rings, and dock. The hardest part is slowing down. If you release the throttle, the ship keeps moving. You have to decide when to brake while you still have enough room.
 
-## 开始游玩
+This project was developed with OpenAI Codex for Introduction to Computer Programming with AI Assistance. It uses JavaScript, Three.js, WebGL 2, HTML and CSS. Vite builds a standalone game with no server-side component.
 
-用支持 WebGL 2 的桌面浏览器打开 `dist/Periapsis.html`。单文件版内嵌了场景与纹理，可以离线运行。
+[中文说明](README.zh-CN.md) · [Image sources](src/world-assets.md)
 
-游戏每次打开时默认使用英文。点击右上角的「中 / EN」可随时切换界面和飞行字幕。
+## Play
 
-主菜单按 T 或点击「Fleet flyby」可以观看 28 秒的实时舰队巡游。镜头会掠过母舰的侧舷，跟拍巡航编队，再绕过空间站。按 Esc 或点击右下角可提前结束。
+Use a desktop browser with WebGL 2 and hardware acceleration. The game starts in English. The **中 / EN** button switches all menus, instruments and radio messages without restarting the flight.
 
-开发时运行以下命令。构建命令会重新生成单文件版和标准静态网页。
+- **Fleet flyby** plays a 28-second real-time camera tour. Press T on the menu to start and Esc to exit.
+- **Free flight** lets you explore the station and fleet without flying the approach route.
+- **Start flight** begins the docking mission. The gold marker points to the next target. Use the radar if the target leaves the screen.
+- **Controls → Download offline game** saves the hosted game as a single HTML file. Open that file in a browser to play offline. The prebuilt [docs/index.html](docs/index.html) can also be downloaded directly from the repository.
+
+## Docking walkthrough
+
+1. Turn slightly up and left until the ship's heading lines up with the amber marker. Hold W to accelerate, then coast. Watch the velocity circle as well as the nose of the ship.
+2. Fly through the outer ring, then the smaller inner ring in the direction of the station. If you overshoot a ring, return to its near side and approach again.
+3. Press X to brake. At 136 m/s the ship needs about 136 m to stop. Start braking before the indicated stopping distance reaches the remaining range.
+4. Switch to precision mode with Z. Use A/D and Space/C to center the square in the docking scope. Keep speed at or below 5 m/s and alignment error at or below 12°. Approach the port slowly. The station captures the ship automatically within 3.25 m of the target if the speed, direction and attitude checks pass.
+
+The desktop flight log shows time, distance traveled and peak speed. During final approach the instruments compare the current speed and angle with the docking limits. On arrival or collision the report summarizes the flight. A collision also shows the relative impact speed.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| Arrow keys or mouse after clicking the flight view | Pitch and yaw. Esc releases the pointer. |
+| W / S | Forward and reverse thrust |
+| Shift + W / X | Boost and brake |
+| A / D, Space / C | Move sideways, up or down |
+| Q / E | Roll |
+| F / Z | Toggle flight assist or precision mode |
+| G | Switch between Vanguard, Delta and Spread formations |
+| V / J | Cycle four cameras or toggle cinematic view |
+| Drag, scroll, double-click | Orbit, zoom, reset in the menu or cinematic view |
+| H or P | Pause, view controls, restart or return to the menu |
+
+Touch devices have steering and thruster controls. A keyboard gives access to all maneuvers.
+
+## How the simulation works
+
+The physics loop advances in steps of 1/120 second. It rotates local thrust into the station's coordinate system and updates velocity and position. Flight assist damps sideways drift. With assist off, the ship retains lateral and angular motion. Braking acceleration is 68 m/s², so the stopping estimate is speed squared divided by 136. The flight log adds the length of each step, including partial movement before a collision. Flying out and back therefore counts twice.
+
+The scene has 48 ships including the player. Three carriers and 18 corvettes hold position relative to the station. Five patrol groups with a total of 22 scouts follow elliptical paths. The four wingmates move between formation slots, avoid nearby hulls and peel away near the port. Moving patrols use relative velocity for collision tests. Combinations of spheres approximate hard surfaces. The wingmates do not trigger a player crash.
+
+The game compresses distances and planet sizes for a short flight. It uses a local frame with simplified thrust and braking. It does not calculate gravitational orbits. The spacecraft and station are built from geometry in code. Separate day, night, cloud and atmosphere layers light the planet. The renderer adjusts resolution to frame time and uses bloom and contact shadows on supported hardware.
+
+## Code map
+
+| File | Responsibility |
+| --- | --- |
+| [src/main.js](src/main.js) | Game states, fixed time steps, cameras and rendering |
+| [src/flight.js](src/flight.js) | Physics, log, collision prediction and docking |
+| [src/fleet.js](src/fleet.js) | Placement, patrol paths and formation changes |
+| [src/models.js](src/models.js), [src/flagship.js](src/flagship.js), [src/escorts.js](src/escorts.js) | Player ship, station and fleet models |
+| [src/world.js](src/world.js), [src/optics.js](src/optics.js), [src/flyby.js](src/flyby.js) | Sky, planet, camera effects and tour |
+| [src/hud.js](src/hud.js), [src/input.js](src/input.js), [src/audio.js](src/audio.js) | Instruments, pilot input and synthesized sound |
+| [src/locale.js](src/locale.js), [src/locale-static.js](src/locale-static.js) | English and Chinese text |
+| [tests/flight.test.js](tests/flight.test.js) | Repeatable tests of flight behavior |
+
+## Run and test locally
+
+Use Node.js 22.12 or later in the 22.x series, or Node.js 24, with npm. Run these commands from the project root.
 
 ```sh
 npm ci
+npm test
 npm run dev
-npm run build
 ```
 
-## 驾驶
+Open the address printed by Vite. Use Ctrl+C to stop the development server. Run `npm run build` to create `dist/Periapsis.html`. Run `npm run pages` to also refresh `docs/index.html` for GitHub Pages using the main branch and the /docs folder.
 
-| 控制 | 功能 |
-| --- | --- |
-| 方向键或点击画面后移动鼠标 | 控制俯仰和偏航。按 Esc 释放鼠标 |
-| W / S | 正推 / 倒推 |
-| A / D | 向左 / 向右平移 |
-| 空格 / C | 上移 / 下移 |
-| Q / E | 滚转 |
-| Shift + W / X | 加力 / 逆推制动 |
-| F / Z | 飞行辅助 / 精密模式 |
-| G | 循环切换前卫、三角和疏开编队 |
-| V | 切换追尾、近距、编队全景和舷侧镜头 |
-| J | 进入或退出电影视图，隐藏仪表及进场环 |
-| 拖动 / 滚轮 / 双击 | 在主菜单或电影视图中环绕观察、缩放或复位镜头 |
-| H 或 P | 暂停并查看手册 |
+The five automated tests cover return-trip distance and peak speed, stopping distance, approach direction and docking, rejected approaches, and moving traffic. They run without a graphics context. For a visual check, start a flight, accelerate, brake, switch languages and pause. Time should stop while paused, peak speed should survive braking, and restarting should clear the log.
 
-松开 W 后，飞船会依靠惯性滑行。默认开启的飞行辅助会抵消横向漂移。关闭辅助后，横向速度和角速度也会保留。X 对当前运动方向施加反向推力。
+## Development and credits
 
-任务从空间站外侧开始。先瞄准左上方的琥珀色会合点，依次沿进近方向穿过两道环。到达泊位前约 60 米时，将速度降至 5 m/s 以下并切入精密模式。用泊靠准星修正横向和垂直偏移，保持船头朝向对接轴。船体进入捕获范围后，泊位会自动锁定。
+The first Git commit captures the existing playable fleet build. Nine later commits add the flight clock, path distance, peak speed, braking estimate, docking speed limit, angle comparison, result summary, tests and offline download. The documentation follows those changes. The original project prompts and English translations are supplied separately with the course submission.
 
-## 场景与模拟
-
-舰队共有 48 艘飞船。3 艘母舰和 18 艘护航舰在轨道上保持相对位置，22 架巡航艇分为五队，沿不同航线巡航。另有玩家驾驶的远轨号及 4 架伴飞僚机。接近泊位时，僚机会自动向两侧散开。雷达显示周边舰队的位置，进入最后的对接航段后会切换为泊靠准星。
-
-飞船和空间站由代码生成，包括双层舰体、机库、旋转居住舱、太阳翼、对接环、发动机和姿态喷口。支持浮点渲染的设备会显示高动态范围光照、接触阴影和多尺度泛光。天体渲染使用独立的昼面、云层、夜面和大气层。行星距离与相对尺寸为航段体验做了压缩，飞行动力学在空间站附近的局部参考系中计算。天体纹理来源见[素材说明](src/world-assets.md)。
+The build embeds notices for Three.js, Barlow Condensed, IBM Plex Mono and the NASA imagery in the standalone HTML and writes a copy to `dist/THIRD-PARTY.txt`.
