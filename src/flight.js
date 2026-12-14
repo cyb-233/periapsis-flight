@@ -122,6 +122,7 @@ export function createFlight() {
     boost: false,
     brake: false,
     traveled: 0,
+    peakSpeed: 0,
     elapsed: 0,
     missionStage: 0,
     docked: false,
@@ -158,6 +159,7 @@ export function createFlight() {
     state.boost = false;
     state.brake = false;
     state.traveled = 0;
+    state.peakSpeed = 0;
     state.elapsed = 0;
     state.missionStage = 0;
     state.docked = false;
@@ -288,6 +290,7 @@ export function createFlight() {
     updateAngularVelocity(dt, inputs);
     updateVelocity(dt);
 
+    state.peakSpeed = Math.max(state.peakSpeed, state.velocity.length());
     movement.copy(state.velocity).multiplyScalar(dt);
     const contact = firstContact(state.position, movement, obstacles, dt);
     if (contact.obstacle) {

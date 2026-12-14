@@ -5,6 +5,7 @@ const messages = {
   'language.toChinese': ['切换到中文', '切换到中文 / Switch to Chinese'],
   'elapsed': ['用时', 'Time'],
   'traveled': ['航程', 'Distance'],
+  'peak': ['极速', 'Peak'],
   'sound.on': ['声音 开', 'Sound on'],
   'sound.off': ['声音 关', 'Sound off'],
   'camera.fleet': ['编队全景', 'Fleet view'],
