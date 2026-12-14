@@ -121,6 +121,7 @@ export function createFlight() {
     vertical: 0,
     boost: false,
     brake: false,
+    elapsed: 0,
     missionStage: 0,
     docked: false,
     crashed: false,
@@ -155,6 +156,7 @@ export function createFlight() {
     state.vertical = 0;
     state.boost = false;
     state.brake = false;
+    state.elapsed = 0;
     state.missionStage = 0;
     state.docked = false;
     state.crashed = false;
@@ -274,6 +276,7 @@ export function createFlight() {
       return;
     }
 
+    state.elapsed += dt;
     state.precision = Boolean(inputs.precision);
     state.brake = Boolean(inputs.brake);
     state.throttle = state.brake ? 0 : axis(inputs.thrust);

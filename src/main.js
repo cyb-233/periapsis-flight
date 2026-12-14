@@ -318,7 +318,6 @@ async function boot() {
   let tourTime = 0;
   let precision = false;
   let time = 0;
-  let missionTime = 0;
   let previous = performance.now();
   let accumulator = 0;
   let hudTime = 1;
@@ -348,7 +347,6 @@ async function boot() {
     scene.resetCamera(!startingFromMenu, startingFromMenu);
     precision = false;
     accumulator = 0;
-    missionTime = 0;
     previousStage = 0;
     setMode('flying');
     audio.cue('launch');
@@ -389,7 +387,7 @@ async function boot() {
     get('result-copy').textContent = docked
       ? t('result.dockedDescription')
       : t('result.impactDescription', { object: t(state.impactObjectKey || 'object.unknown') });
-    const seconds = Math.round(missionTime);
+    const seconds = Math.floor(state.elapsed + 1e-7);
     const duration = t('result.duration', {
       minutes: Math.floor(seconds / 60),
       seconds: String(seconds % 60).padStart(2, '0'),
@@ -541,7 +539,6 @@ async function boot() {
         scene.fleet.moveTraffic(time - accumulator);
         flight.step(physicsStep, input.sample(physicsStep, precision), scene.obstacles);
         accumulator -= physicsStep;
-        if (flying && !flight.state.crashed && !flight.state.docked) missionTime += physicsStep;
       }
       if (flying && (flight.state.docked || flight.state.crashed)) endFlight();
       if (mode === 'flying' && flight.state.missionStage !== previousStage) audio.cue('waypoint');

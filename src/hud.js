@@ -177,6 +177,9 @@ export function createHud(t, fleet) {
 
   function update(state, telemetry, mode, precision, time) {
     setText(formationName, t(formationKeys[fleet.wing.formation]));
+    const elapsed = Math.floor(state.elapsed + 1e-7);
+    setText(get('elapsed-caption'), t('elapsed'));
+    setText(get('elapsed'), String(Math.floor(elapsed / 60)).padStart(2, '0') + ':' + String(elapsed % 60).padStart(2, '0'));
     const free = state.mode === 'free';
     const stage = state.missionStage;
     const range = rangeText(telemetry.distance);

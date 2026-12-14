@@ -379,3 +379,12 @@ button:active { transform: translateY(1px); }
   #simulator[data-mode="ready"] :is(.launch-pad, .mission) { animation: deck-in .55s ease-out both; }
   @keyframes deck-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 }
+
+/* The log stays with the mission readout and clears the center of the view. */
+#logbook { display: none; margin: 12px 0 0; max-width: 225px; }
+#simulator[data-mode="flying"] #logbook { display: flex; gap: 12px; flex-wrap: wrap; }
+#logbook dt { color: #c9d6e6; font-size: 10px; }
+#logbook dd { margin: 2px 0 0; color: #fff; font: 12px var(--mono); }
+@media (max-width: 700px), (max-height: 580px) {
+  #simulator[data-mode="flying"] #logbook { display: none; }
+}
