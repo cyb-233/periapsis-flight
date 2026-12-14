@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080e18">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="description" content="Lead four scouts through the Eos fleet and dock at K-07 in this third-person orbital flight simulator.">
+  <title>Periapsis</title>
+</head>
+<body>
+  <main id="simulator" data-mode="ready" hidden>
+    <div id="viewport" aria-label="第三人称太空飞行画面" data-i18n-aria-label="viewport"></div>
+    <div class="screen-shade" aria-hidden="true"></div>
+    <button type="button" id="exit-flyby" class="sub-button"><span data-i18n="exitFlyby">结束巡游</span> <kbd>Esc</kbd></button>
+
+    <header class="topbar">
+      <div class="wordmark"><span class="brand-orbit" aria-hidden="true"></span><span>PERIAPSIS</span><span class="wordmark-cn" lang="zh-CN">远轨</span></div>
+      <div class="top-location"><span class="signal-dot"></span><span data-i18n="location">伊奥斯低轨 · EOS LOW ORBIT</span></div>
+      <div class="header-actions">
+        <button id="sound" class="sub-button" type="button" aria-pressed="false" title="切换声音" data-i18n-title="toggleSound">声音 关</button>
+        <button id="open-controls" class="sub-button" type="button" title="查看操作或暂停飞行" data-i18n-title="openControls"><span data-i18n="controls">操作</span> <kbd>H</kbd></button>
+        <button id="language" class="sub-button language-button" type="button" aria-label="切换为英语"><span lang="zh-CN">中</span><span lang="en">EN</span></button>
+      </div>
+    </header>
+
+    <section class="mission" aria-label="当前任务" data-i18n-aria-label="currentMission">
+      <div class="mission-label"><span></span><span id="mission-kind">飞行任务</span></div>
+      <h1 id="mission-title">轨道交会</h1>
+      <div class="station-name"><span data-i18n="relayName">中继站 K-07</span> <span aria-hidden="true">／</span> <span data-i18n="shipName">远轨号</span></div>
+      <ol id="mission-progress" class="mission-progress" aria-label="任务阶段" data-i18n-aria-label="missionStages">
+        <li class="current"><span class="step-node"></span><span data-i18n="reachRendezvous">抵达会合点</span></li>
+        <li><span class="step-node"></span><span data-i18n="enterApproach">进入进近航线</span></li>
+        <li><span class="step-node"></span><span data-i18n="dockStation">对接补给站</span></li>
+      </ol>
+      <div id="mission-note" class="mission-note">率领四架僚机穿越舰队，前往 K-07 中继站对接。</div>
+    </section>
+
+    <section class="nav-data" aria-label="航行遥测" data-i18n-aria-label="navigation">
+      <div class="instrument-title"><span class="cross-mark"></span><span data-i18n="navigation">导航遥测</span><span class="instrument-en">NAV</span></div>
+      <div class="nav-key"><span id="range-label">距当前航标</span><span id="range-unit">km</span></div>
+      <output id="range">1.00</output>
+      <div class="nav-pair"><span data-i18n="closureRate">接近率</span><output id="closing">0.0 <small>m/s</small></output></div>
+      <div class="nav-pair"><span data-i18n="flightAssist">飞行辅助</span><button id="assist-button" class="status-switch" type="button" aria-pressed="true" title="切换飞行辅助 F" data-i18n-title="toggleAssist">开启</button></div>
+      <div class="nav-pair"><span data-i18n="thrustMode">推进模式</span><button id="precision-button" class="status-switch neutral" type="button" aria-pressed="false" title="切换精密驾驶 Z" data-i18n-title="togglePrecision">巡航</button></div>
+    </section>
+
+    <div id="route-marker" class="route-marker" aria-hidden="true" hidden>
+      <span class="target-shape"></span><span class="target-legend"><span id="target-name">会合点</span><b id="target-distance"></b></span>
+    </div>
+    <div id="flight-reticle" class="flight-reticle" aria-hidden="true"><i></i></div>
+    <div id="velocity-vector" class="velocity-vector" aria-hidden="true" hidden></div>
+    <div class="view-tools">
+      <button type="button" id="formation" data-i18n-title="formationTitle" title="切换僚机编队">
+        <span class="wing-symbol" aria-hidden="true">⋀</span><span id="formation-name">前卫编队</span> <kbd>G</kbd>
+      </button>
+      <button type="button" id="camera-switch" data-i18n-title="cameraTitle" title="切换视角">
+        <span id="camera-label">追尾视角</span> <kbd>V</kbd>
+      </button>
+      <button type="button" id="hud-toggle" aria-pressed="false" data-i18n-title="hudTitle" title="切换电影视图">
+        <span data-i18n="cleanView">电影视图</span> <kbd>J</kbd>
+      </button>
+    </div>
+
+    <div id="flight-alert" class="flight-alert" role="status" hidden></div>
+
+    <section class="launch-pad" aria-label="飞行控制" data-i18n-aria-label="flightControls">
+      <div id="ready-actions" class="ready-actions">
+        <button type="button" class="primary-button" id="start" disabled><span data-i18n="startFlight">开始飞行</span> <span aria-hidden="true">›</span></button>
+        <button type="button" class="outline-button" id="free-start" data-i18n="freeFlight" disabled>自由飞行</button>
+        <button type="button" id="flyby" disabled><svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12"><path d="M1 1L10 6L1 11Z" fill="currentColor"/></svg><span data-i18n="fleetFlyby">舰队巡游</span></button>
+      </div>
+      <div id="comms" class="comms" hidden>
+        <div class="comms-head"><span class="signal-dot"></span> <span id="comms-station">K-07 · 任务通信</span></div>
+        <p id="comms-message"></p>
+      </div>
+    </section>
+
+    <div class="speed-card" aria-label="飞船速度" data-i18n-aria-label="shipSpeed">
+      <div class="speed-bar"><span id="speed-fill"></span></div>
+      <div class="speed-readout"><output id="speed">000</output><span>m/s</span></div>
+      <div class="speed-caption"><span class="speed-caption-label" data-i18n="relativeSpeed">相对速度</span> <span aria-hidden="true">／</span> <span id="propulsion">待命</span></div>
+    </div>
+
+    <section class="radar-panel" aria-label="局部航向雷达" data-i18n-aria-label="localRadar">
+      <div class="instrument-title"><span class="cross-mark"></span><span id="radar-title">相对航向</span><span class="instrument-en" id="radar-code">RDR</span></div>
+      <canvas id="radar" width="380" height="208" aria-hidden="true"></canvas>
+      <div class="radar-caption"><span id="radar-direction">前 · 左</span><span id="radar-frame">舰体坐标</span></div>
+    </section>
+
+    <footer class="keybar" aria-label="常用快捷键" data-i18n-aria-label="keyboardShortcuts">
+      <span><kbd>W</kbd><kbd>S</kbd> <span data-i18n="thrust">推进</span></span>
+      <span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> <span data-i18n="steer">转向</span></span>
+      <span><kbd>A</kbd><kbd>D</kbd> <span data-i18n="strafe">平移</span></span>
+      <span><kbd>Q</kbd><kbd>E</kbd> <span data-i18n="roll">滚转</span></span>
+      <span><kbd>X</kbd> <span data-i18n="brake">逆推</span></span>
+      <span><kbd>Z</kbd> <span data-i18n="precision">精密</span></span>
+    </footer>
+
+    <div id="touch-controls" class="touch-controls" hidden>
+      <div id="touch-steer" class="touch-steer" role="group" aria-label="拖动控制转向" data-i18n-aria-label="dragToSteer"><i></i></div>
+      <div class="touch-keys" role="group" aria-label="触屏推进" data-i18n-aria-label="touchThrusters">
+        <button type="button" aria-label="上移" data-i18n-aria-label="moveUp" data-hold="Space">↑</button>
+        <button type="button" aria-label="推进" data-i18n-aria-label="thrust" data-hold="KeyW" data-i18n="thrust">推进</button>
+        <button type="button" aria-label="下移" data-i18n-aria-label="moveDown" data-hold="KeyC">↓</button>
+        <button type="button" aria-label="向左平移" data-i18n-aria-label="strafeLeft" data-hold="KeyA">←</button>
+        <button type="button" aria-label="刹车" data-i18n-aria-label="brake" data-hold="KeyX" data-i18n="brake">逆推</button>
+        <button type="button" aria-label="向右平移" data-i18n-aria-label="strafeRight" data-hold="KeyD">→</button>
+      </div>
+    </div>
+
+    <dialog id="controls" class="overlay-panel">
+      <div class="dialog-meta"><span class="signal-dot"></span> <span data-i18n="flightManual">飞行手册</span></div>
+      <h2 id="dialog-title">驾驶操作</h2>
+      <p id="dialog-copy" data-i18n="flightManualIntro">用方向键调整航向，用推进器改变速度。进入泊靠通道后，按 Z 开启精密模式。</p>
+      <div class="control-grid">
+        <div><span data-i18n="forwardReverse">正推／倒推</span><span><kbd>W</kbd><kbd>S</kbd></span></div>
+        <div><span data-i18n="pitchYaw">俯仰／偏航</span><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
+        <div><span data-i18n="strafeLeftRight">左右平移</span><span><kbd>A</kbd><kbd>D</kbd></span></div>
+        <div><span data-i18n="roll">滚转</span><span><kbd>Q</kbd><kbd>E</kbd></span></div>
+        <div><span data-i18n="moveUpDown">上移／下移</span><span><kbd>Space</kbd><kbd>C</kbd></span></div>
+        <div><span data-i18n="boostBrake">加力／逆推制动</span><span><kbd>Shift</kbd><kbd>X</kbd></span></div>
+        <div><span data-i18n="assistPrecision">飞行辅助／精密模式</span><span><kbd>F</kbd><kbd>Z</kbd></span></div>
+        <div><span data-i18n="thirdPersonCamera">第三人称镜头</span><span><kbd>V</kbd></span></div>
+        <div><span data-i18n="formationTitle">切换僚机编队</span><span><kbd>G</kbd></span></div>
+        <div><span data-i18n="hudTitle">切换电影视图</span><span><kbd>J</kbd></span></div>
+        <div><span data-i18n="mouseSteering">鼠标驾驶</span><span data-i18n="clickViewport">点击画面</span></div>
+        <div><span data-i18n="pauseManual">暂停／显示手册</span><span><kbd>P</kbd><kbd>H</kbd></span></div>
+      </div>
+      <p data-i18n="orbitTip">主菜单和电影视图中，拖动可环绕飞船，滚轮可缩放，双击可还原镜头。主菜单按 T 开始舰队巡游。</p>
+      <div class="dialog-actions">
+        <button id="close-controls" class="primary-button" type="button"><span id="close-controls-label" class="button-label">继续</span> <span aria-hidden="true">›</span></button>
+        <button id="reset" class="outline-button" type="button" data-i18n="restart">返回起点</button>
+        <button id="home" class="sub-button" type="button" data-i18n="mainMenu">主菜单</button>
+      </div>
+    </dialog>
+
+    <section id="flight-result" class="overlay-panel result-panel" aria-live="polite" hidden>
+      <div id="result-tag" class="dialog-meta"><span class="signal-dot"></span> <span data-i18n="missionReport">任务报告</span></div>
+      <h2 id="result-title"></h2>
+      <p id="result-copy"></p>
+      <div id="result-stats" class="result-stats"></div>
+      <div class="dialog-actions">
+        <button id="retry" class="primary-button" type="button"><span data-i18n="flyAgain">再飞一次</span> <span aria-hidden="true">›</span></button>
+        <button id="result-home" class="outline-button" type="button" data-i18n="mainMenu">主菜单</button>
+      </div>
+    </section>
+    <div id="graphics-error" class="overlay-panel result-panel" role="alert" hidden>
+      <h2 data-i18n="graphicsErrorTitle">无法启动 3D 画面</h2>
+      <p data-i18n="graphicsErrorCopy">请使用支持 WebGL 2 的现代桌面浏览器，并开启图形加速。</p>
+    </div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
