@@ -231,6 +231,11 @@ export function createHud(t, fleet) {
     setText(get('comms-station'), t(free ? 'radio.ship' : 'radio.station'));
     get('ready-actions').hidden = mode !== 'ready';
     get('comms').hidden = mode !== 'flying';
+    const limits = get('approach-data');
+    limits.hidden = mode !== 'flying' || free || stage !== 2;
+    const speedLimit = get('speed-limit');
+    setText(speedLimit, t('limits.speed', { limit: telemetry.dockSpeedLimit }));
+    speedLimit.classList.toggle('over', telemetry.speed > telemetry.dockSpeedLimit);
     const finalApproach = !free && stage === 2 && telemetry.distance < 145;
     let alert = t(telemetry.warningKey);
     if (!alert && finalApproach) {

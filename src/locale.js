@@ -7,6 +7,7 @@ const messages = {
   'traveled': ['航程', 'Distance'],
   'peak': ['极速', 'Peak'],
   'stopping': ['X 制动约需 {meters} m', 'X to stop in ~{meters} m'],
+  'limits.speed': ['限速 {limit} m/s', 'Speed ≤ {limit} m/s'],
   'sound.on': ['声音 开', 'Sound on'],
   'sound.off': ['声音 关', 'Sound off'],
   'camera.fleet': ['编队全景', 'Fleet view'],

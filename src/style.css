@@ -394,3 +394,16 @@ button:active { transform: translateY(1px); }
 @media (max-width: 630px), (max-height: 535px) {
   #stop-distance { font-size: 9px; white-space: nowrap; }
 }
+
+#approach-data { position: absolute; top: 112px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; font: 11px var(--mono); color: var(--teal); background: #071524df; padding: 5px 8px; white-space: nowrap; pointer-events: none; }
+#approach-data .over { color: var(--amber); }
+#approach-data:not([hidden]) + #flight-alert { top: 145px; }
+@media (max-width: 680px) {
+  #approach-data { top: 93px; font-size: 10px; }
+  #simulator:has(#approach-data:not([hidden])) :is(.mission, .nav-data) { top: 122px; }
+  #approach-data:not([hidden]) + #flight-alert { top: 36%; }
+}
+@media (max-height: 535px) and (orientation: landscape) {
+  #approach-data { top: 79px; font-size: 10px; }
+  #approach-data:not([hidden]) + #flight-alert { top: 105px; }
+}
