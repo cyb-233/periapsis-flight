@@ -388,3 +388,9 @@ button:active { transform: translateY(1px); }
 @media (max-width: 700px), (max-height: 580px) {
   #simulator[data-mode="flying"] #logbook { display: none; }
 }
+
+#stop-distance { margin-top: 4px; font: 10px var(--mono); color: var(--teal); }
+#stop-distance.caution { color: var(--amber); }
+@media (max-width: 630px), (max-height: 535px) {
+  #stop-distance { font-size: 9px; white-space: nowrap; }
+}

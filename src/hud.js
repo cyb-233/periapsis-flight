@@ -184,6 +184,10 @@ export function createHud(t, fleet) {
     setText(get('traveled'), state.traveled < 1000 ? Math.floor(state.traveled) + ' m' : (state.traveled / 1000).toFixed(2) + ' km');
     setText(get('peak-caption'), t('peak'));
     setText(get('peak'), Math.round(state.peakSpeed) + ' m/s');
+    const stop = get('stop-distance');
+    stop.hidden = mode !== 'flying' || telemetry.speed < 10;
+    setText(stop, t('stopping', { meters: Math.ceil(telemetry.brakingDistance) }));
+    stop.classList.toggle('caution', telemetry.closingSpeed > 0 && telemetry.brakingDistance >= telemetry.distance);
     const free = state.mode === 'free';
     const stage = state.missionStage;
     const range = rangeText(telemetry.distance);
